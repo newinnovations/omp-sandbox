@@ -11,6 +11,7 @@ RUN apt-get update \
         ripgrep \
         vim \
         clang \
+	cmake ninja-build \
         libgtk-4-dev
 
 # Create the user and group for the development environment
