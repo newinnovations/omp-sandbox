@@ -1,3 +1,5 @@
+FROM kicad/kicad:11.0.0-rc1 AS kicad-src
+
 FROM buildpack-deps:trixie
 
 ARG USERNAME=pi
@@ -11,8 +13,54 @@ RUN apt-get update \
         ripgrep \
         vim \
         clang \
-	cmake ninja-build \
+        cmake \
+        ninja-build \
         libgtk-4-dev
+
+# 1. Copy KiCad binaries, internal .kiface modules, and shared libraries
+COPY --from=kicad-src /usr/bin/kicad-cli /usr/bin/kicad-cli
+COPY --from=kicad-src /usr/bin/_*.kiface /usr/bin/
+COPY --from=kicad-src /usr/lib/*-linux-gnu/libki* /usr/local/lib/
+COPY --from=kicad-src /usr/share/kicad /usr/share/kicad
+
+# 2. Install additional dependencies for KiCad development
+RUN apt-get install -y libbz2-1.0 \
+    libcairo2 \
+    libglu1-mesa \
+    libglew2.2 \
+    libx11-6 \
+    libxcb1 \
+    libwayland-client0 \
+    libvulkan1 \
+    libwxgtk3.2-1 \
+    libwxgtk-gl3.2-1 \
+    libwxgtk-webview3.2-1 \
+    python3 \
+    python3-yaml \
+    python3-typing-extensions \
+    libcurl4 \
+    libngspice0 \
+    ngspice \
+    libocct-modeling-algorithms-7.8 \
+    libocct-modeling-data-7.8 \
+    libocct-data-exchange-7.8 \
+    libocct-visualization-7.8 \
+    libocct-foundation-7.8 \
+    libocct-ocaf-7.8 \
+    unixodbc \
+    libsqlite3-0 \
+    zlib1g \
+    shared-mime-info \
+    git \
+    libgit2-1.9 \
+    libsecret-1-0 \
+    libprotobuf32 \
+    libzstd1 \
+    libnng1 \
+    libspnav0 \
+    libpoppler-glib8t64 \
+    && ldconfig \
+    && rm -rf /var/lib/apt/lists/*
 
 # Create the user and group for the development environment
 RUN /sbin/groupadd --gid $USER_GID $GROUPNAME \
